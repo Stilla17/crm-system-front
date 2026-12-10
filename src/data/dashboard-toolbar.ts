@@ -1,32 +1,42 @@
-import type { CompanyOption, PeriodOption } from "src/types/dashboard-toolbar";
+import type { PeriodOption } from "src/types/dashboard-toolbar";
+import { getCurrentMonth } from "src/lib/employee-profile-formatters";
 
-export const companies: CompanyOption[] = [
-  { id: "all", label: "Hammasi" },
-  { id: "bookuz", label: "Book.uz (Elpress)", color: "#ef6334" },
-  { id: "yangi-asr", label: "Yangi asr avlodi", color: "#354995" },
-  { id: "yoshlar", label: "Yoshlar matbuoti", color: "#238b5e" },
-  { id: "mitti-olam", label: "Mitti olam", color: "#8d45bd" },
-];
+const MONTH_LABELS = [
+  "Yan",
+  "Fev",
+  "Mart",
+  "Apr",
+  "May",
+  "Iyun",
+  "Iyul",
+  "Avg",
+  "Sen",
+  "Okt",
+  "Noy",
+  "Dek",
+] as const;
 
-export const periods: PeriodOption[] = [
-  { id: "2026-06", label: "Yan " },
-  { id: "2026-07", label: "Fev" },
-  { id: "2026-08", label: "Mart" },
-  { id: "2026-09", label: "Apr" },
-  { id: "2026-10", label: "Mart" },
-  { id: "2026-11", label: "Iyun" },
-  { id: "2026-12", label: "Iyul" },
-  { id: "2027-08", label: "Avg " },
-  { id: "2027-01", label: "Sen" },
-  { id: "2027-02", label: "Fev", disabled: true },
-  { id: "2027-03", label: "Okt", disabled: true },
-  { id: "2027-04", label: "Noy", disabled: true },
-  { id: "2027-05", label: "Dek", disabled: true },
-];
+export const getMonthPeriods = (): PeriodOption[] => {
+  const currentMonth = getCurrentMonth();
+  const [year] = currentMonth.split("-");
+
+  return MONTH_LABELS.map((label, monthIndex) => {
+    const month = String(monthIndex + 1).padStart(2, "0");
+    const id = `${year}-${month}`;
+
+    return {
+      id,
+      label,
+      disabled: id > currentMonth,
+    };
+  });
+};
 
 export const toolbarExcludedRoutes = [
   "/data-entry",
   "/tasks",
   "/dictionary",
   "/profile",
+  // Ombor bitta, kompaniya filtri unga ta'sir qilmaydi.
+  "/sklad",
 ];

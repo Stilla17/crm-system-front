@@ -116,6 +116,10 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+button {
+  cursor: pointer;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -143,20 +147,30 @@
 }
 
 .auth-page {
-  background-color: #f3f2ee;
-  background-image: radial-gradient(#d8d8d0 0.65px, transparent 0.65px);
-  background-size: 19px 19px;
+  background-color: #f2f1ec;
+  background-image:
+    linear-gradient(120deg, rgb(255 255 255 / 45%), transparent 46%),
+    radial-gradient(#cfd4ce 0.7px, transparent 0.7px);
+  background-size: auto, 21px 21px;
 }
 
 .auth-page__glow {
   position: absolute;
-  top: -260px;
-  right: -180px;
-  width: 620px;
-  height: 620px;
+  top: -320px;
+  right: -210px;
+  width: 720px;
+  height: 720px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(222 212 192 / 38%), transparent 68%);
+  background: radial-gradient(circle, rgb(207 186 155 / 35%), transparent 68%);
   pointer-events: none;
+}
+
+.auth-page__glow--bottom {
+  top: auto;
+  right: auto;
+  bottom: -380px;
+  left: -260px;
+  background: radial-gradient(circle, rgb(123 151 134 / 24%), transparent 68%);
 }
 
 .auth-card {
@@ -164,17 +178,47 @@
 }
 
 .auth-intro {
-  background: linear-gradient(145deg, #293c32 0%, #35483d 55%, #273930 100%);
+  background:
+    radial-gradient(circle at 82% 18%, rgb(145 173 155 / 24%), transparent 31%),
+    linear-gradient(145deg, #20362c 0%, #2d493a 58%, #1d3027 100%);
 }
 
 .auth-intro__texture {
   position: absolute;
   inset: 0;
-  opacity: 0.13;
-  background-image: radial-gradient(#e4d4bd 0.65px, transparent 0.65px);
-  background-size: 17px 17px;
-  mask-image: linear-gradient(135deg, black, transparent 78%);
+  opacity: 0.14;
+  background-image: radial-gradient(#f0dec4 0.7px, transparent 0.7px);
+  background-size: 19px 19px;
+  mask-image: linear-gradient(135deg, black, transparent 82%);
   pointer-events: none;
+}
+
+.auth-intro__ring {
+  position: absolute;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.auth-intro__ring--one {
+  top: 19%;
+  left: 50%;
+  width: 390px;
+  height: 390px;
+  transform: translateX(-50%);
+}
+
+.auth-intro__ring--two {
+  top: 27%;
+  left: 50%;
+  width: 270px;
+  height: 270px;
+  transform: translateX(-50%);
+}
+
+.auth-logo-frame {
+  animation: auth-logo-float 6s ease-in-out infinite;
+  backdrop-filter: blur(10px);
 }
 
 .auth-book-art {
@@ -240,9 +284,21 @@
   }
 }
 
+@keyframes auth-logo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-card,
-  .auth-book-art {
+  .auth-book-art,
+  .auth-logo-frame {
     animation: none;
   }
 }

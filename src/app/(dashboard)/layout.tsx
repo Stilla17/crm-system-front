@@ -1,8 +1,7 @@
-import { CompanyOverview } from "src/components/companies/company-overview";
-import { DashboardToolbar } from "src/components/dashboard-toolbar/dashboard-toolbar";
-import { AppHeader } from "src/components/header/app-header";
-import DashboardLoadingOverlay from "src/components/others/dashboard-loading-overlay";
-import { AppSidebar } from "src/components/sidebar/app-sidebar";
+import { DashboardToolbar } from "src/components/dashboard-toolbar/DashboardToolbar";
+import { AppHeader } from "src/components/header/AppHeader";
+import DashboardLoadingOverlay from "src/components/others/DashboardLoadingOverlay";
+import { AppSidebar } from "src/components/sidebar/AppSidebar";
 
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
   return (

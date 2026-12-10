@@ -1,5 +1,7 @@
 import { api } from "src/lib/api";
 import {
+  AbcGroupCode,
+  BranchAbcAnalysisResponse,
   BranchProductFilter,
   BranchProductsResponse,
   BranchProductSort,
@@ -8,14 +10,34 @@ import {
   MoyskladSalesType,
   ProductBranchAnalysisResponse,
   SalesSummaryResponse,
+  AllProductsResponse,
 } from "src/types/moysklad.type";
+
+export type AllProductsParams = {
+  /** Tanlangan firma; berilmasa barcha firmalar mahsulotlari. */
+  companyId?: string;
+  search?: string;
+  sort?: BranchProductSort;
+  filter?: BranchProductFilter;
+  abcClass?: AbcGroupCode;
+  /** MoySklad janri; "none" — janri kiritilmaganlar. */
+  genre?: string;
+  staleDays?: 30 | 60 | 90;
+  type?: MoyskladSalesType;
+  page?: number;
+  limit?: number;
+};
 
 export type BranchProductsParams = {
   branchId: string;
   search?: string;
   sort?: BranchProductSort;
   filter?: BranchProductFilter;
+  abcClass?: AbcGroupCode;
+  /** MoySklad janri; "none" — janri kiritilmaganlar. */
+  genre?: string;
   staleDays?: 30 | 60 | 90;
+  type?: MoyskladSalesType;
   page?: number;
   limit?: number;
 };
@@ -82,7 +104,17 @@ export const getBranchProducts = async ({
     { params },
   );
 
-  console.log(response.data)
+  return response.data;
+};
+
+export const getBranchAbcAnalysis = async (
+  branchId: string,
+  type?: MoyskladSalesType,
+): Promise<BranchAbcAnalysisResponse> => {
+  const response = await api.get<BranchAbcAnalysisResponse>(
+    `/sales/branches/${encodeURIComponent(branchId)}/abc-analysis`,
+    { params: { type } },
+  );
 
   return response.data;
 };
@@ -110,6 +142,39 @@ export const saveBranchPlan = async ({
     month,
     amount,
   });
+
+  return response.data;
+};
+
+export const getAllProducts = async (
+  params: AllProductsParams,
+): Promise<AllProductsResponse> => {
+  const response = await api.get<AllProductsResponse>("/sales/products", {
+    params,
+  });
+  return response.data;
+};
+
+export type SyncSalesRangeResult = {
+  from: string;
+  to: string;
+  retailStoreCount: number;
+  organizationCount?: number;
+  dailyRecordCount: number;
+  syncedAt: string;
+};
+
+/** Tanlangan davr uchun kunlik savdo summalari va cheklar sonini MoySklad'dan yangilaydi. */
+export const syncSalesRange = async (
+  from: string,
+  to: string,
+): Promise<SyncSalesRangeResult> => {
+  const response = await api.post<SyncSalesRangeResult>(
+    "/moysklad-sync/range",
+    { from, to, totalsOnly: true },
+    // Butun davr bo'yicha sync bir necha daqiqa davom etishi mumkin.
+    { timeout: 10 * 60 * 1000 },
+  );
 
   return response.data;
 };

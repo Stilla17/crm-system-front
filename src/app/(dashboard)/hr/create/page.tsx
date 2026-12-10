@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import CreateFormEmployee from "src/components/owner/create-form-employee";
+import CreateFormEmployee from "src/components/owner/CreateFormEmployee";
 
 export default function CreateEmployeePage() {
   return (

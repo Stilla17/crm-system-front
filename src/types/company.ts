@@ -12,6 +12,8 @@ export type Company = {
   admin?: Admin | null;
   companyName: string;
   brandColor: string;
+  /** Logo havolasi (Cloudinary); bo'sh bo'lsa logo yo'q. Formada yangi rasm data URL bo'lib yuboriladi. */
+  logo?: string;
   moyskladOrganizationIds: string[];
   slug: string;
   type: CompanyType;
@@ -36,6 +38,7 @@ export type CompanyFormValues = {
   companyName: string;
   type: CompanyType;
   brandColor: string;
+  logo?: string;
   moyskladOrganizationIds: string[];
 };
 

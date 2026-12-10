@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useGetPublicCompanies } from "src/hooks/companies/useGetCompanies";
@@ -52,6 +53,7 @@ export default function CompanySelectionPage() {
           {companies.map((company) => {
             const accentColor =
               company.brandColor === "—" ? "#f06a35" : company.brandColor;
+            const companyLogo = company?.logo || null;
 
             return (
               <Link
@@ -83,15 +85,32 @@ export default function CompanySelectionPage() {
                 <span className="relative flex w-full flex-col">
                   <span className="flex items-start justify-between gap-3">
                     <span className="flex min-w-0 items-center gap-3">
-                      <span
-                        className="flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white shadow-lg"
-                        style={{
-                          backgroundColor: accentColor,
-                          boxShadow: `0 10px 24px -12px ${accentColor}`,
-                        }}
-                      >
-                        {company.companyName.charAt(0).toUpperCase()}
-                      </span>
+                      {companyLogo ? (
+                        <span
+                          className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-lg"
+                          style={{
+                            boxShadow: `0 10px 24px -12px ${accentColor}`,
+                          }}
+                        >
+                          <Image
+                            src={companyLogo}
+                            alt={`${company.companyName} logotipi`}
+                            width={48}
+                            height={48}
+                            className="size-full object-contain"
+                          />
+                        </span>
+                      ) : (
+                        <span
+                          className="flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white shadow-lg"
+                          style={{
+                            backgroundColor: accentColor,
+                            boxShadow: `0 10px 24px -12px ${accentColor}`,
+                          }}
+                        >
+                          {company.companyName.charAt(0).toUpperCase()}
+                        </span>
+                      )}
 
                       <span className="min-w-0">
                         <span className="block truncate text-[15px] font-semibold leading-5 tracking-[-0.02em] text-[#f3f4f6]">

@@ -58,7 +58,7 @@ const ProfileHeader = ({ employee, roleName, companyName, activeTab, onTabChange
               type="button"
               onClick={onSync}
               disabled={isSyncing}
-              className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#dce1e7] bg-white px-3.5 text-[13px] font-medium text-[#4f5b6c] transition-colors hover:bg-[#f6f7f9] sm:flex-none"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-[10px] border border-[#dce1e7] bg-white px-3.5 text-[13px] font-medium text-[#4f5b6c] transition-colors hover:bg-[#f6f7f9] sm:flex-none"
             >
               <RefreshCw aria-hidden="true" className={`size-4 ${isSyncing ? "animate-spin" : ""}`} />
               {isSyncing ? "Sinxronlanmoqda..." : "Sinxronlash"}
@@ -68,7 +68,7 @@ const ProfileHeader = ({ employee, roleName, companyName, activeTab, onTabChange
             <button
               type="button"
               onClick={onEdit}
-              className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#e8622a] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#d85620] sm:flex-none"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[#e8622a] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#d85620] sm:flex-none"
             >
               <Edit3 aria-hidden="true" className="size-4" />
               Tahrirlash
@@ -96,7 +96,7 @@ const ProfileHeader = ({ employee, roleName, companyName, activeTab, onTabChange
                   if (onTabChange) onTabChange(tab.id);
                   else setLocalTab(tab.id);
                 }}
-                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] px-3 text-[12px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#20252d] ${
+                className={`inline-flex h-8 shrink-0 items-center justify-center rounded-[8px] px-3 text-[12px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#20252d] ${
                   selectedTab === tab.id
                     ? "bg-[#20252d] font-semibold text-white"
                     : "bg-[#f9fafb] font-medium text-[#6c7788] hover:bg-[#edf0f3] hover:text-[#2d333c]"

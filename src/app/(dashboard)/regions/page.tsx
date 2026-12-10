@@ -1,4 +1,4 @@
-import { UzbekistanMap } from "src/components/regions/uzbekistan-map";
+import { UzbekistanMap } from "src/components/regions/UzbekistanMap";
 
 export default function Regions() {
   return (

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { BranchProductsTable } from "src/components/sales/branch-products-table";
+import { BranchProductsTable } from "src/components/sales/BranchProductsTable";
 
 export default function BranchProductsPage({
   params,

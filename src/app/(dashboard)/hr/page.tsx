@@ -1,4 +1,4 @@
-import { StaffTable } from "src/components/hr/staff-table";
+import { StaffTable } from "src/components/hr/StaffTable";
 
 const Staff = () => {
   return (

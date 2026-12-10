@@ -38,13 +38,28 @@ export const getCurrentMonth = () => {
   return `${year}-${month}`;
 };
 
-export const getMonthRange = (year: number, monthIndex: number) => {
-  const month = String(monthIndex + 1).padStart(2, "0");
-  const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+export const getMonthRange = (
+  yearOrMonth: number | string,
+  monthIndex?: number,
+) => {
+  let year: number;
+  let monthIndexFromZero: number;
+
+  if (typeof yearOrMonth === "string") {
+    const [parsedYear, parsedMonth] = yearOrMonth.split("-").map(Number);
+    year = parsedYear;
+    monthIndexFromZero = parsedMonth - 1;
+  } else {
+    year = yearOrMonth;
+    monthIndexFromZero = monthIndex ?? 0;
+  }
+
+  const monthForDisplay = String(monthIndexFromZero + 1).padStart(2, "0");
+  const lastDay = new Date(year, monthIndexFromZero + 1, 0).getDate();
 
   return {
-    from: `${year}-${month}-01`,
-    to: `${year}-${month}-${String(lastDay).padStart(2, "0")}`,
+    from: `${year}-${monthForDisplay}-01`,
+    to: `${year}-${monthForDisplay}-${String(lastDay).padStart(2, "0")}`,
   };
 };
 

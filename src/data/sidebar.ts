@@ -20,6 +20,10 @@ export const sidebarSections: SidebarSection[] = [
     ],
   },
   {
+    label: "Sklad",
+    items: [{ label: "3D ombor", href: "/sklad" }],
+  },
+  {
     label: "Ish",
     items: [
       { label: "Ma’lumot kiritish", href: "/data-entry" },

@@ -37,6 +37,10 @@ export const pageHeaders = {
     title: "IT",
     description: "Tizimlar, texnik vazifalar va xizmatlar holati.",
   },
+  "/sklad": {
+    title: "Sklad",
+    description: "Ombordagi kitoblar qoldig‘i va ularning stilaj, seksiya, polkadagi joyi (MoySklad).",
+  },
   "/regions": {
     title: "Hududlar",
     description: "Filiallar va hududlar kesimidagi asosiy ko‘rsatkichlar.",

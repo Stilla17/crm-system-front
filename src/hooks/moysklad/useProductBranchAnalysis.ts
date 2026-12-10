@@ -14,4 +14,7 @@ export const useProductBranchAnalysis = (
     gcTime: 30 * 60 * 1000,
     retry: 1,
     refetchOnWindowFocus: false,
+    meta: {
+      skipGlobalLoading: true,
+    },
   });

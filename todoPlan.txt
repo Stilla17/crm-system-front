@@ -56,8 +56,29 @@ Verifix
 1. Profile qismiga xodimni malumotlarini berish.
 
 Savdo bolimi
-1. ABC tizim qilish 
-2. filyallarda bor kitoblar
-3. skladdagi kitoblar 
-4. filyallarda tez chiqib ketvotkan kitoblar 
-5. qaysi firmaga kirsa usha firmani savdosi korinsin umumiyda
+1. ABC tizim qilish ✅
+
+sahifada:
+    qaysi firmada bolsam usha firmani umumiy maxsulotlarini olib kelsin tabda.✅
+    agar firmani almashtrsam logosi sidebarda chiqib tursin tanlagan firmamga qarab. agar hammasi tanlansa logo chiqmasin.✅
+    ChP YATT - Toshkent sync bolmadi qilish kere.
+    elpress - Toshkent filiali ni ichida book.uz firmasida filiallarni umumiy summasini chiqarib berishi kerak umumiyda.✅
+    yangi firma qoshayotkanda firmani logosini ham qoshib ketsin.✅
+    sortirofka filial firma boyicha qoshish eng kopi tepaga chiqsin.✅
+    email keremas. ✅
+    telefon mask qoshilgan bolsin. ✅
+    turi degan joyi component ui bolsin drop downlik. ✅
+    qaysi sahifada bolsa usha sahifani eslab qolsin ✅
+    til qoshish kiril va lotin tili va rus tili bolishi kerak.
+    firmalar summa hisobi togri emas.✅
+    ABC logicasi qanday ishlaydi togir emas.✅
+    janr boyicha sort qilinishi kere. ✅
+    qolmagan maxsulotlar orqada tursin. (sort)✅
+    oxsirgi 3 oy lik savdo misol faqat 1 oyda sotilgan maxsulot, 2 oyda, 3 oyda otkan faqat usha oyda b✅
+    .olgan savo boyicha sotilgan maxsulotlar bolsin.✅
+    agar maxsulot qolmagan bolsa chiqmasin bu faqat nashryotlarga tegishli.✅
+    janr qoshsa ham boladi.✅
+    Optom mijozlarda 0 lik mijozlarni qoshmaymiz.✅
+    filter qoshamiz 1 marta 2 marta va undan kop marta ishlangan mijozlar qilib. ✅
+
+

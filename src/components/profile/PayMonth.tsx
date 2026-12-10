@@ -25,7 +25,7 @@ const PayMonth = () => {
         </div>
         <button
           type="button"
-          className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] border border-[#dce1e7] px-3 text-[11px] font-semibold text-[#586476] transition-colors hover:bg-[#f6f7f9]"
+          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[9px] border border-[#dce1e7] px-3 text-[11px] font-semibold text-[#586476] transition-colors hover:bg-[#f6f7f9]"
         >
           <Download aria-hidden="true" className="size-3.5" />
           Hisob varaqasi
@@ -86,7 +86,7 @@ const PayMonth = () => {
           </div>
           <button
             type="button"
-            className="cursor-pointer text-[11px] font-semibold text-[#d95b27] hover:underline"
+            className="text-[11px] font-semibold text-[#d95b27] hover:underline"
           >
             Barchasini ko‘rish
           </button>

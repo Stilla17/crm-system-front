@@ -1,12 +1,12 @@
 "use client";
 import { CheckCircle2, Search, UserRoundPlus } from "lucide-react";
 import { useState } from "react";
-import CreateFormEmployee from "src/components/owner/create-form-employee";
+import CreateFormEmployee from "src/components/owner/CreateFormEmployee";
 import { useGetCompanies } from "src/hooks/companies/useGetCompanies";
 import { useSystemUsers } from "src/hooks/users/useUsers";
 import { getUserRoleName } from "src/lib/get-user-role-name";
-import StateBlocks from "src/components/owner/state-blocks";
-import AsideChangeOwners from "src/components/owner/aside-change-owners";
+import StateBlocks from "src/components/owner/StateBlocks";
+import AsideChangeOwners from "src/components/owner/AsideChangeOwners";
 import { useGetRoles } from "src/hooks/roles/useGetRoles";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 

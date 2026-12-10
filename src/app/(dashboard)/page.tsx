@@ -1,6 +1,6 @@
-import { HomeMetrics } from "src/components/home/home-metrics";
-import { UzbekistanMap } from "src/components/regions/uzbekistan-map";
-import { SalesPlanTable } from "src/components/sales/sales-plan-table";
+import { HomeMetrics } from "src/components/home/HomeMetrics";
+import { UzbekistanMap } from "src/components/regions/UzbekistanMap";
+import { SalesPlanTable } from "src/components/sales/SalesPlanTable";
 
 export default function Home() {
   return (

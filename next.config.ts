@@ -5,7 +5,23 @@ const backendApiUrl = (
 ).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactCompiler: true,
+  images: {
+    // Kompaniya logolari Cloudinary'da saqlanadi.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
+    ],
+  },
+  experimental: {
+    // MoySklad sync ("Ko'rish") bir necha daqiqa davom etadi; standart 30 s
+    // proxy timeout so'rovni 500 bilan uzib qo'yardi.
+    proxyTimeout: 10 * 60 * 1000,
+  },
   async rewrites() {
     return [
       {

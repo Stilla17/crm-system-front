@@ -1,4 +1,4 @@
-import { EmployeeProfile } from "src/components/hr/employee-profile";
+import { EmployeeProfile } from "src/components/hr/EmployeeProfile";
 
 export default async function EmployeeProfilePage({
   params,
