@@ -176,7 +176,7 @@ export function EmployeeProfile({ employeeId }: EmployeeProfileProps) {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <InfoRow
                 icon={<BadgeCheck className="size-4" />}
-                label="Rol"
+                label="CRM roli"
                 value={roleName}
               />
               <InfoRow
@@ -186,13 +186,17 @@ export function EmployeeProfile({ employeeId }: EmployeeProfileProps) {
               />
               <InfoRow
                 icon={<BriefcaseBusiness className="size-4" />}
-                label="Verifix job ID"
-                value={employee.jobId || "Biriktirilmagan"}
+                label="Lavozim"
+                value={employee.jobName || employee.jobId || "Biriktirilmagan"}
               />
               <InfoRow
                 icon={<Building2 className="size-4" />}
-                label="Verifix division ID"
-                value={employee.divisionId || "Biriktirilmagan"}
+                label="Bo‘lim"
+                value={
+                  employee.divisionName ||
+                  employee.divisionId ||
+                  "Biriktirilmagan"
+                }
               />
               <InfoRow
                 icon={<UserRound className="size-4" />}

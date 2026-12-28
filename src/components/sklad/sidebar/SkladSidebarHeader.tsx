@@ -1,9 +1,11 @@
 import { RefreshCw } from "lucide-react";
 
+import { useHasPermission } from "src/hooks/useHasPermission";
 import { cn } from "src/lib/utils";
 import { LEVELS, ROOM_LABEL, racks } from "src/lib/warehouse-layout";
 import type { WarehouseSnapshot } from "src/types/warehouse.type";
 import { SECTION_COUNT, numberFormatter } from "../sklad-helpers";
+import { SupplyModal } from "../supply/SupplyModal";
 
 type SkladSidebarHeaderProps = {
   data: WarehouseSnapshot | undefined;
@@ -17,6 +19,8 @@ export function SkladSidebarHeader({
   isFetching,
   onRefresh,
 }: SkladSidebarHeaderProps) {
+  const canReceive = useHasPermission("books.create");
+
   return (
     <>
       <header className="flex items-start justify-between gap-3">
@@ -32,16 +36,19 @@ export function SkladSidebarHeader({
             </span>
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isFetching}
-          aria-label="MoySklad’dan yangilash"
-          title="MoySklad’dan yangilash"
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#dfe2e7] text-[#586273] transition-colors hover:bg-[#f4f5f7] disabled:opacity-60"
-        >
-          <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
-        </button>
+        <div className="flex shrink-0 gap-1.5">
+          {canReceive && <SupplyModal storeName={data?.store.name} />}
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isFetching}
+            aria-label="MoySklad’dan yangilash"
+            title="MoySklad’dan yangilash"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#dfe2e7] text-[#586273] transition-colors hover:bg-[#f4f5f7] disabled:opacity-60"
+          >
+            <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
+          </button>
+        </div>
       </header>
 
       {data && (

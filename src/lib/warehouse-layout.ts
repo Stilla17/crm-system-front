@@ -1,8 +1,14 @@
 import type { WarehouseBook } from "src/types/warehouse.type";
 
+/**
+ * Stilajlar orasidagi masofa va xona maydoni shuncha marta kattalashtirilgan
+ * (asl chizma 9,2 × 10,5 m). Stilajlarning o'zi (uzunligi, chuqurligi) va
+ * o'zaro joylashuvi o'zgarmaydi — faqat oralar kengayadi.
+ */
+export const LAYOUT_SCALE = 1.5;
 /** Ombor xonasi o'lchamlari (metr). */
-export const ROOM_W = 9.2;
-export const ROOM_D = 10.5;
+export const ROOM_W = 9.2 * LAYOUT_SCALE;
+export const ROOM_D = 10.5 * LAYOUT_SCALE;
 export const ROOM_H = 3.2;
 /** Stilajdagi polkalar soni, balandligi va chuqurligi. */
 export const LEVELS = 5;
@@ -49,7 +55,8 @@ type RackInput = Pick<
 const split = (length: number, parts: number) =>
   Array.from({ length: parts }, () => length / parts);
 
-const rackInput: RackInput[] = [
+/** Asl chizmadagi joylashuv (markaz koordinatalari); pastda LAYOUT_SCALE ga ko'paytiriladi. */
+const baseRackInput: RackInput[] = [
   { code: "A", orientation: "H", x: 5.45, z: 0.63, length: 5.35, frontDirection: 1, sectionWidths: split(5.35, 2) },
   { code: "B", orientation: "V", x: 8.71, z: 4.55, length: 8.57, frontDirection: 1, sectionWidths: split(8.57, 3) },
   { code: "C", orientation: "V", x: 7.3, z: 5.02, length: 5.39, frontDirection: 1, sectionWidths: [5.39] },
@@ -59,6 +66,12 @@ const rackInput: RackInput[] = [
   { code: "G", orientation: "H", x: 3.8, z: 6.2, length: 4.95, frontDirection: -1, sectionWidths: split(4.95, 3) },
   { code: "H", orientation: "H", x: 3.8, z: 7.7, length: 4.93, frontDirection: -1, sectionWidths: split(4.93, 3) },
 ];
+
+const rackInput: RackInput[] = baseRackInput.map((rack) => ({
+  ...rack,
+  x: rack.x * LAYOUT_SCALE,
+  z: rack.z * LAYOUT_SCALE,
+}));
 
 export const racks: Rack[] = rackInput.map((rack) => {
   const sectionWidths =

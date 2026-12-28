@@ -127,6 +127,26 @@ export const getSystemEmployees = async (
   return response.data;
 };
 
+const EXPORT_PAGE_SIZE = 100;
+
+/** Hamma sahifalarni ketma-ket yuklab, xodimlarning to‘liq ro‘yxatini qaytaradi. */
+export const getAllEmployees = async (
+  fetchPage: (params: EmployeeListParams) => Promise<EmployeeListResponse>,
+): Promise<EmployeeRecord[]> => {
+  const employees = new Map<string, EmployeeRecord>();
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const { items, meta } = await fetchPage({ page, limit: EXPORT_PAGE_SIZE });
+    items.forEach((employee) => employees.set(employee.id, employee));
+    totalPages = meta.totalPages;
+    page += 1;
+  } while (page <= totalPages);
+
+  return [...employees.values()];
+};
+
 export const getEmployeeSalary = async (
   employeeId: string,
   params: EmployeeSalaryParams,

@@ -2,7 +2,10 @@ import type { SidebarFooterInfo, SidebarSection } from "src/types/sidebar";
 
 export const sidebarSections: SidebarSection[] = [
   {
-    items: [{ label: "Umumiy", href: "/" }],
+    items: [
+      { label: "Analitika", href: "/analitika" },
+      { label: "Umumiy", href: "/" },
+    ],
   },
   {
     items: [{ label: "Raxbar", href: "/owner", superAdminOnly: true }],

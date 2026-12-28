@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-import type { PlacedBook } from "src/lib/warehouse-layout";
+import { LAYOUT_SCALE, type PlacedBook } from "src/lib/warehouse-layout";
 import { createCartonMesh, layoutCartons } from "./cartons";
 import { createCoverManager } from "./covers";
 import { addRacks } from "./racks";
@@ -71,7 +71,7 @@ export function createWarehouseScene({
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI / 2 - 0.03;
   controls.minDistance = 2.5;
-  controls.maxDistance = 30;
+  controls.maxDistance = 30 * LAYOUT_SCALE;
   controls.screenSpacePanning = false;
 
   addRoom(scene);
@@ -170,7 +170,9 @@ export function createWarehouseScene({
 
   const overview = (duration = 1.1) => {
     const ratio = aspect();
-    const distance = ratio < 1.4 ? Math.min(29, 15.5 * Math.pow(1.4 / ratio, 0.55)) : 15.5;
+    const base = 15.5 * LAYOUT_SCALE;
+    const distance =
+      ratio < 1.4 ? Math.min(29 * LAYOUT_SCALE, base * Math.pow(1.4 / ratio, 0.55)) : base;
     const target = new THREE.Vector3(0, 0.9, 0);
     const position = new THREE.Vector3(0.55, 0.5, 0.8).normalize().multiplyScalar(distance).add(target);
     flyTo(position, target, duration);
@@ -179,7 +181,10 @@ export function createWarehouseScene({
 
   const plan = (duration = 1.1) => {
     const tangent = Math.tan((20 * Math.PI) / 180);
-    const distance = Math.min(29, Math.max(6.2 / tangent, 5.5 / (tangent * aspect())));
+    const distance = Math.min(
+      29 * LAYOUT_SCALE,
+      Math.max((6.2 * LAYOUT_SCALE) / tangent, (5.5 * LAYOUT_SCALE) / (tangent * aspect())),
+    );
     flyTo(new THREE.Vector3(0, distance, 0.05), new THREE.Vector3(0, 0, 0), duration);
     onModeChange("plan");
   };

@@ -3,6 +3,7 @@
 import { isAxiosError } from "axios";
 import {
   Download,
+  FileSpreadsheet,
   RefreshCw,
   Search,
   UserPlus,
@@ -17,7 +18,15 @@ import {
 } from "src/hooks/employees/useEmployees";
 import { useImportVerifixEmployees } from "src/hooks/employees/useImportVerifixEmployees";
 import { useRetryEmployeeSync } from "src/hooks/employees/useRetryEmployeeSync";
+import { useGetCompanies } from "src/hooks/companies/useGetCompanies";
 import { useGetRoles } from "src/hooks/roles/useGetRoles";
+import { exportEmployeesExcel } from "src/lib/export-employees-excel";
+import {
+  getAllEmployees,
+  getCompanyEmployees,
+  getEmployees,
+  getSystemEmployees,
+} from "src/service/employee.service";
 import type { EmployeeSyncStatus } from "src/types/employee.type";
 import AppPagination from "../others/AppPagination";
 
@@ -31,10 +40,11 @@ type EmployeeRow = {
   phone?: string;
   birthDate?: string;
   roleName?: string;
+  jobName?: string | null;
+  divisionName?: string | null;
   status?: "active" | "inactive";
   syncStatus?: EmployeeSyncStatus;
   syncError?: string | null;
-  verifixEmployeeId?: string | null;
 };
 
 const syncMeta: Record<
@@ -84,6 +94,7 @@ export function EmployeesTable({
 }: EmployeesTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
 
   const isSystemView = isSuperAdmin && !companyId;
   const scopedCompanyId = isSuperAdmin ? companyId : undefined;
@@ -105,7 +116,9 @@ export function EmployeesTable({
     ? systemEmployeesQuery
     : companyEmployeesQuery;
 
-  const { data: roles = [] } = useGetRoles();
+  const { data: roles = [], isLoading: isRolesLoading } = useGetRoles();
+  const { data: companies = [], isLoading: isCompaniesLoading } =
+    useGetCompanies(isSystemView);
   const retrySync = useRetryEmployeeSync(scopedCompanyId);
   const importEmployees = useImportVerifixEmployees(scopedCompanyId);
 
@@ -121,10 +134,11 @@ export function EmployeesTable({
       birthDate: employee.birthDate,
       roleName: roles.find((role) => role.id === employee.user?.roleId)
         ?.roleName,
+      jobName: employee.jobName,
+      divisionName: employee.divisionName,
       status: employee.user?.status,
       syncStatus: employee.syncStatus,
       syncError: employee.syncError,
-      verifixEmployeeId: employee.verifixEmployeeId,
     }));
   }, [employeesQuery.data, roles]);
 
@@ -144,6 +158,36 @@ export function EmployeesTable({
       onSuccess: () => toast.success("Xodim Verifix bilan sinxronlandi"),
       onError: (error) => toast.error(errorMessage(error)),
     });
+  };
+
+  const exportExcel = async () => {
+    try {
+      setIsExporting(true);
+
+      const employees = await getAllEmployees((pageParams) => {
+        if (isSystemView) return getSystemEmployees(pageParams);
+        return scopedCompanyId
+          ? getCompanyEmployees(scopedCompanyId, pageParams)
+          : getEmployees(pageParams);
+      });
+
+      await exportEmployeesExcel({
+        withCompany: isSystemView,
+        items: employees.map((employee) => ({
+          ...employee,
+          roleName: roles.find((role) => role.id === employee.user?.roleId)
+            ?.roleName,
+          companyName: companies.find(
+            (company) => company.id === employee.companyId,
+          )?.companyName,
+        })),
+      });
+      toast.success(`${employees.length} ta xodim Excelga yuklab olindi`);
+    } catch {
+      toast.error("Excel faylini yaratib bo‘lmadi");
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const importFromVerifix = () => {
@@ -216,6 +260,21 @@ export function EmployeesTable({
               ? "Import qilinmoqda..."
               : "Verifixdan import"}
           </button>
+          <button
+            type="button"
+            onClick={exportExcel}
+            disabled={
+              isExporting || isLoading || isRolesLoading || isCompaniesLoading
+            }
+            className="inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-[#167c4f] px-4 text-[13px] font-semibold text-white transition hover:bg-[#11643f] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isExporting ? (
+              <RefreshCw aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <FileSpreadsheet aria-hidden="true" className="size-4" />
+            )}
+            {isExporting ? "Yuklanmoqda..." : "Excel yuklab olish"}
+          </button>
           <Link
             href="/hr/create"
             className="inline-flex h-9 items-center justify-center gap-2 rounded-[10px] bg-[#e8622a] px-4 text-[13px] font-semibold text-white hover:bg-[#d85620]"
@@ -243,14 +302,15 @@ export function EmployeesTable({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse">
+          <table className="w-full min-w-[1100px] border-collapse">
             <thead className="bg-[#f8f9fb] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-[#737e8e]">
               <tr>
                 <th className="px-5 py-3">Xodim</th>
                 <th className="px-4 py-3">Telefon</th>
                 <th className="px-4 py-3">Tug‘ilgan sana</th>
                 <th className="px-4 py-3">Lavozim</th>
-                <th className="px-4 py-3">Verifix ID</th>
+                <th className="px-4 py-3">Bo‘lim</th>
+                <th className="px-4 py-3">CRM roli</th>
                 <th className="px-4 py-3">Sinxronlash</th>
                 <th className="px-5 py-3 text-right">Holat</th>
               </tr>
@@ -309,10 +369,13 @@ export function EmployeesTable({
                       {employee.birthDate || "—"}
                     </td>
                     <td className="px-4 py-4 text-[13px] text-[#303742]">
-                      {employee.roleName || "Rol biriktirilmagan"}
+                      {employee.jobName || "—"}
                     </td>
-                    <td className="px-4 py-4 font-mono text-[12px] text-[#596477]">
-                      {employee.verifixEmployeeId || "—"}
+                    <td className="px-4 py-4 text-[13px] text-[#596477]">
+                      {employee.divisionName || "—"}
+                    </td>
+                    <td className="px-4 py-4 text-[13px] text-[#303742]">
+                      {employee.roleName || "Rol biriktirilmagan"}
                     </td>
                     <td className="px-4 py-4">
                       <div className="inline-flex flex-col items-start gap-1.5">

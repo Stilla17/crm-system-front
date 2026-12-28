@@ -45,6 +45,10 @@ export const pageHeaders = {
     title: "Hududlar",
     description: "Filiallar va hududlar kesimidagi asosiy ko‘rsatkichlar.",
   },
+  "/analitika": {
+    title: "Analitika",
+    description: "Kompaniya ko‘rsatkichlari tahlili.",
+  },
 } satisfies PageHeaderMap
 
 export function getPageHeader(pathname: string) {

@@ -53,6 +53,8 @@ export type EmployeeRecord = {
   birthDate?: string;
   jobId?: string;
   divisionId?: string;
+  jobName?: string | null;
+  divisionName?: string | null;
   locationIds?: string[];
   source?: "crm" | "verifix";
   user?: {

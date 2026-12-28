@@ -1,8 +1,7 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, LoaderCircle, Search } from "lucide-react";
+import { ArrowLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
 import {
   useCounterparty,
   useCounterpartyDocument,
@@ -19,6 +18,7 @@ import type {
   CounterpartyDocumentLink,
   CounterpartyDocumentType,
 } from "src/types/counterparty-document.type";
+import { DocumentPositionsTable } from "./DocumentPositionsTable";
 import { DocumentTypeBadge, PaymentState } from "./document-badges";
 
 export function CounterpartyDocumentView({
@@ -30,7 +30,6 @@ export function CounterpartyDocumentView({
   type: CounterpartyDocumentType;
   documentId: string;
 }) {
-  const [search, setSearch] = useState("");
   const customerQuery = useCounterparty(customerId);
   const {
     data: document,
@@ -38,17 +37,6 @@ export function CounterpartyDocumentView({
     isError,
     error,
   } = useCounterpartyDocument(customerId, type, documentId);
-
-  const positions = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const rows = document?.positions ?? [];
-    if (!query) return rows;
-    return rows.filter((position) =>
-      [position.name, position.code, position.article].some((value) =>
-        value?.toLowerCase().includes(query),
-      ),
-    );
-  }, [document, search]);
 
   const isPayment = isPaymentDocument(type);
   const backLink = (
@@ -83,9 +71,6 @@ export function CounterpartyDocumentView({
       </div>
     );
   }
-
-  const totalQuantity = positions.reduce((sum, row) => sum + row.quantity, 0);
-  const totalSum = positions.reduce((sum, row) => sum + row.sum, 0);
 
   return (
     <div className="space-y-4">
@@ -165,125 +150,11 @@ export function CounterpartyDocumentView({
       />
 
       {!isPayment && (
-        <section className="overflow-hidden rounded-[18px] border border-[#dfe2e7] bg-white">
-          <div className="flex flex-col gap-3 border-b border-[#e5e7eb] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-[#20242a]">
-                {type === "salesreturn"
-                  ? "Qaytarilgan tovarlar"
-                  : "Otgruzka qilingan tovarlar"}
-              </h2>
-              <p className="mt-1 text-xs text-[#8b94a2]">
-                {formatNumber(positions.length)} ta pozitsiya
-              </p>
-            </div>
-            <label className="relative block sm:w-72">
-              <Search
-                aria-hidden="true"
-                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#9aa2ae]"
-              />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Tovar nomi yoki kodi"
-                aria-label="Tovar qidirish"
-                className="h-10 w-full rounded-[10px] border border-[#d9dee7] pl-9 pr-3 text-sm outline-none focus:border-[#e8622a] focus:ring-4 focus:ring-[#e8622a]/10"
-              />
-            </label>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-sm">
-              <thead className="bg-[#fafafa] text-left text-[11px] text-[#8b94a2]">
-                <tr>
-                  <th scope="col" className="w-12 px-4 py-3 font-medium">
-                    №
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Tovar
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Soni
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Narxi
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Chegirma
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Summa
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#eceef1]">
-                {positions.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={6}
-                      className="px-4 py-12 text-center text-sm text-[#747d89]"
-                    >
-                      {search
-                        ? "Qidiruv bo‘yicha tovar topilmadi."
-                        : "Tovarlar yo‘q."}
-                    </td>
-                  </tr>
-                ) : (
-                  positions.map((position, index) => (
-                    <tr key={position.id} className="hover:bg-[#fafbfc]">
-                      <td className="px-4 py-3 tabular-nums text-[#8b94a2]">
-                        {index + 1}
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-[#2a2e34]">
-                          {position.name}
-                        </p>
-                        {(position.code || position.article) && (
-                          <p className="mt-0.5 text-xs text-[#8b94a2]">
-                            {[position.article, position.code]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#4f5967]">
-                        {formatNumber(position.quantity)}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-[#4f5967]">
-                        {formatMoney(position.price)}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#4f5967]">
-                        {position.discount
-                          ? `${formatNumber(position.discount)}%`
-                          : "—"}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-[#2a2e34]">
-                        {formatMoney(position.sum)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-              {positions.length > 0 && (
-                <tfoot className="border-t border-[#dfe2e7] bg-[#fafafa] text-sm font-semibold text-[#20242a]">
-                  <tr>
-                    <td colSpan={2} className="px-4 py-3">
-                      Jami
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
-                      {formatNumber(totalQuantity)}
-                    </td>
-                    <td colSpan={2} />
-                    <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
-                      {formatMoney(totalSum)}
-                    </td>
-                  </tr>
-                </tfoot>
-              )}
-            </table>
-          </div>
-        </section>
+        <DocumentPositionsTable
+          customerId={customerId}
+          type={type}
+          document={document}
+        />
       )}
     </div>
   );

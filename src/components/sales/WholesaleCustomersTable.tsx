@@ -26,6 +26,8 @@ import {
   useDeleteCounterparty,
   useSyncCounterparties,
 } from "src/hooks/counterparties/useCounterparties";
+import { CreditRiskBadge } from "src/components/sales/counterparty/CreditRiskBadge";
+import { getCreditRisk } from "src/lib/credit-risk";
 import { getErrorMessage } from "src/lib/error";
 import { formatDate, formatMoney, formatNumber } from "src/lib/formatters";
 import type {
@@ -315,17 +317,20 @@ export function WholesaleCustomersTable() {
                         ? formatMoney(customer.averageReceipt)
                         : "—"}
                     </td>
-                    <td
-                      className={`whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums ${balanceTone(customer.balance)}`}
-                      title={
-                        customer.balance < 0
-                          ? "Mijoz qarzdor"
-                          : customer.balance > 0
-                            ? "Mijoz avansi"
-                            : undefined
-                      }
-                    >
-                      {formatMoney(customer.balance)}
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <p
+                        className={`font-medium tabular-nums ${balanceTone(customer.balance)}`}
+                        title={
+                          customer.balance < 0
+                            ? "Mijoz qarzdor"
+                            : customer.balance > 0
+                              ? "Mijoz avansi"
+                              : undefined
+                        }
+                      >
+                        {formatMoney(customer.balance)}
+                      </p>
+                      <CustomerCreditRisk customer={customer} />
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums text-[#4f5967]">
                       {formatNumber(customer.salesCount)}
@@ -415,6 +420,17 @@ export function WholesaleCustomersTable() {
         </div>
       </CustomModal>
     </section>
+  );
+}
+
+function CustomerCreditRisk({ customer }: { customer: Counterparty }) {
+  const risk = getCreditRisk(customer);
+  if (!risk) return null;
+
+  return (
+    <div className="mt-1">
+      <CreditRiskBadge risk={risk} />
+    </div>
   );
 }
 

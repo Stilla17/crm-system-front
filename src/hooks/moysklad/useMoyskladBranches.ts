@@ -7,11 +7,13 @@ export const useMoyskladBranches = (
   to: string,
   type: MoyskladSalesType,
   companyId?: string,
+  /** false bo'lsa so'rov yuborilmaydi (masalan, profil hali yuklanmagan). */
+  enabled = true,
 ) => {
   return useQuery({
     queryKey: ["moysklad", "branches", from, to, type, companyId],
     queryFn: () => getMoyskladBranches(from, to, type, companyId),
-    enabled: Boolean(from && to),
+    enabled: enabled && Boolean(from && to),
 
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,

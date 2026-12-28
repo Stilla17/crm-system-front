@@ -115,12 +115,6 @@ export function SkladWorkspace() {
           onSelect={selectGroup}
         />
 
-        <SelectedBookCard
-          book={selected}
-          onFocus={() => setFocusRequest((request) => request + 1)}
-          onClear={() => setSelectedId(null)}
-        />
-
         <SkladBookList
           title={activeGroup ?? "Kitoblar"}
           books={filteredBooks}
@@ -146,6 +140,16 @@ export function SkladWorkspace() {
         filterActive={filterActive}
         focusRequest={focusRequest}
         onSelect={setSelectedId}
+        overlay={
+          selected && (
+            <SelectedBookCard
+              key={selected.id}
+              book={selected}
+              onFocus={() => setFocusRequest((request) => request + 1)}
+              onClear={() => setSelectedId(null)}
+            />
+          )
+        }
       />
     </div>
   );

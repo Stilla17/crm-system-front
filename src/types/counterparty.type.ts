@@ -26,6 +26,12 @@ export type Counterparty = {
   /** Сумма продаж (so'm). */
   salesSum: number;
   lastSaleDate?: string;
+  /** Oxirgi kiruvchi to'lov (bank yoki kassa), "YYYY-MM-DD HH:mm:ss.SSS". */
+  lastPaymentDate?: string;
+  /** Oxirgi 3 oydagi to'lovlar soni. */
+  recentPaymentsCount: number;
+  /** Oxirgi 3 oydagi to'lovlar summasi (so'm). */
+  recentPaymentsSum: number;
   /** Создан (MoySklad, "YYYY-MM-DD HH:mm:ss.SSS"). */
   created?: string;
   moyskladUpdated?: string;

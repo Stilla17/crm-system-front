@@ -3,6 +3,7 @@
 import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useSalesCompanyId } from "src/hooks/companies/useSalesCompanyId";
 import { useAllProducts } from "src/hooks/moysklad/useAllProducts";
 import { getMoyskladSalesType } from "src/lib/moysklad";
 import {
@@ -33,15 +34,16 @@ const DEFAULT_FILTERS: ProductsFilterValues = {
 export default function AllProductsTable() {
   const searchParams = useSearchParams();
   const salesType = getMoyskladSalesType(searchParams.get("type"));
-  const companyId = searchParams.get("companyId") ?? undefined;
+  const { companyId, isReady } = useSalesCompanyId();
 
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const productEditing = useProductEditing();
 
-  const { data, isLoading, isFetching, isError } = useAllProducts({
-    companyId,
+  const { data, isLoading, isFetching, isError } = useAllProducts(
+    {
+      companyId,
     search: search || undefined,
     sort: filters.sort,
     filter: filters.filter,
@@ -49,9 +51,11 @@ export default function AllProductsTable() {
     genre: toGenreParam(filters.genre),
     staleDays: filters.staleDays,
     type: salesType,
-    page,
-    limit: PRODUCTS_PAGE_LIMIT,
-  });
+      page,
+      limit: PRODUCTS_PAGE_LIMIT,
+    },
+    isReady,
+  );
 
   const rows: ProductsTableRow[] = (data?.items ?? []).map((product) => ({
     ...product,
@@ -101,6 +105,7 @@ export default function AllProductsTable() {
         <ProductsFilters
           search={search}
           values={filters}
+          showStaleDays={false}
           genres={data?.genres}
           onSearch={(value) => {
             setSearch(value);

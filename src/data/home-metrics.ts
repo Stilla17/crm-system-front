@@ -32,8 +32,4 @@ export const homeMetrics: HomeMetric[] = [
     id: "expenses", title: "Yozilgan xarajat", value: "8,6 mln",
     description: "5 nuqtada nol", variant: "peach",
   },
-  {
-    id: "remaining-plan", title: "Bajarilmagan reja", value: "0",
-    description: "rejagacha qolgan", compact: true,
-  },
 ];

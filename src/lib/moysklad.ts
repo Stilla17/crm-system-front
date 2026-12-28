@@ -16,6 +16,25 @@ export function getVisibleBranches<
     : branches.filter((branch) => branch.entityType === "organization");
 }
 
+/**
+ * Kompaniya tanlanganda firmaning o'z qatori filiallardan ajratiladi: u alohida
+ * ko'rsatiladi va jami summaga qo'shilmaydi. Filiali yo'q kompaniyada (masalan,
+ * nashriyot) va "Hammasi" holatida firmalar asosiy qatorlar bo'lib qoladi.
+ */
+export function splitVisibleBranches<
+  T extends Pick<MoyskladBranch, "entityType">,
+>(branches: T[], companyId?: string | null): { separate: T[]; main: T[] } {
+  const visible = getVisibleBranches(branches, companyId);
+  const main = visible.filter((branch) => branch.entityType !== "organization");
+
+  if (!companyId || main.length === 0) return { separate: [], main: visible };
+
+  return {
+    separate: visible.filter((branch) => branch.entityType === "organization"),
+    main,
+  };
+}
+
 export function getMoyskladSalesType(value: string | null): MoyskladSalesType {
   if (value === "shipment" || value === "retail") {
     return value;

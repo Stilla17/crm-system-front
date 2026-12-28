@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useGetCompanies } from "src/hooks/companies/useGetCompanies";
+import { useSalesCompanyId } from "src/hooks/companies/useSalesCompanyId";
 import { useMoyskladBranches } from "src/hooks/moysklad/useMoyskladBranches";
 import { useSaveBranchPlan } from "src/hooks/moysklad/useSaveBranchPlan";
 import { getDefaultDates } from "src/lib/employee-profile-formatters";
@@ -12,13 +13,17 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { AppSelect, type SelectOption } from "src/components/others/AppSelect";
 
-import { getMoyskladSalesType, getVisibleBranches } from "src/lib/moysklad";
+import { getMoyskladSalesType, splitVisibleBranches } from "src/lib/moysklad";
 import { exportSalesPlanExcel } from "src/lib/export-sales-plan-excel";
 import { getBranchSlug } from "src/lib/branch-slug";
 import { formatMoney, formatNumber } from "src/lib/formatters";
 import { AbcBadge } from "src/components/sales/shared/AbcBadge";
 import { ABC_FILTER_OPTIONS } from "src/components/sales/shared/sales-constants";
-import type { AbcGroupCode, MoyskladSalesType } from "src/types/moysklad.type";
+import type {
+  AbcGroupCode,
+  MoyskladBranch,
+  MoyskladSalesType,
+} from "src/types/moysklad.type";
 
 type SalesPlanItem = {
   id: string;
@@ -30,6 +35,11 @@ type SalesPlanItem = {
   checkCount: number;
   averageCheck: number;
   abcClass: AbcGroupCode;
+};
+
+/** ABC toifasi faqat o'zaro taqqoslanadigan qatorlarda bo'ladi. */
+type SalesPlanRow = Omit<SalesPlanItem, "abcClass"> & {
+  abcClass?: AbcGroupCode;
 };
 
 type BranchAbcFilter = "all" | AbcGroupCode;
@@ -103,7 +113,7 @@ export function SalesPlanTable() {
   )
     ? (abcFilterValue as BranchAbcFilter)
     : "all";
-  const companyId = searchParams.get("companyId") ?? undefined;
+  const { companyId, isReady } = useSalesCompanyId();
   const defaultDates = getDefaultDates();
   const from = searchParams.get("from") ?? defaultDates.from;
   const to = searchParams.get("to") ?? defaultDates.to;
@@ -112,11 +122,13 @@ export function SalesPlanTable() {
     isLoading,
     isFetching,
     isError,
-  } = useMoyskladBranches(from, to, salesType, companyId);
+  } = useMoyskladBranches(from, to, salesType, companyId, isReady);
   // "Hammasi" tanlanganda faqat firmalar (MoySklad tashkilotlari) ko'rsatiladi,
-  // aniq kompaniya tanlanganda esa uning filiallari va firmalari.
+  // aniq kompaniya tanlanganda esa uning filiallari. Firmaning o'z qatori tepada
+  // alohida turadi: ABC taqqoslash va "Jami"ga kirmaydi.
   const isAllCompanies = !companyId;
-  const visibleBranches = getVisibleBranches(branches, companyId);
+  const { separate: separateBranches, main: visibleBranches } =
+    splitVisibleBranches(branches, companyId);
   const unitLabel = isAllCompanies ? "firma" : "filial";
   // Firma -> kompaniya mosligi uchun MoySklad tashkilotlari kerak (faqat to'liq ro'yxatda bor).
   const { data: companies = [] } = useGetCompanies(isAllCompanies);
@@ -139,17 +151,20 @@ export function SalesPlanTable() {
     return `/sales/branches/${getBranchSlug(item.department)}?${searchParams.toString()}`;
   };
 
-  const unclassifiedSalesPlanItems: Omit<SalesPlanItem, "abcClass">[] =
-    visibleBranches.map((branch) => ({
-      id: branch.id,
-      department: branch.name,
-      type: branch.entityType === "organization" ? "Firma" : "Filial",
-      hasProductDetails: branch.hasProductDetails,
-      monthlyPlan: Number(branch.monthlyPlan ?? 0),
-      result: Number(branch.result ?? 0),
-      checkCount: Number(branch.checkCount ?? 0),
-      averageCheck: Number(branch.averageCheck ?? 0),
-    }));
+  const toSalesPlanRow = (
+    branch: MoyskladBranch,
+  ): Omit<SalesPlanItem, "abcClass"> => ({
+    id: branch.id,
+    department: branch.name,
+    type: branch.entityType === "organization" ? "Firma" : "Filial",
+    hasProductDetails: branch.hasProductDetails,
+    monthlyPlan: Number(branch.monthlyPlan ?? 0),
+    result: Number(branch.result ?? 0),
+    checkCount: Number(branch.checkCount ?? 0),
+    averageCheck: Number(branch.averageCheck ?? 0),
+  });
+  const separateItems: SalesPlanRow[] = separateBranches.map(toSalesPlanRow);
+  const unclassifiedSalesPlanItems = visibleBranches.map(toSalesPlanRow);
   const branchAbcClasses = getBranchAbcClasses(unclassifiedSalesPlanItems);
   const salesPlanItems: SalesPlanItem[] = unclassifiedSalesPlanItems.map(
     (item) => ({
@@ -198,6 +213,7 @@ export function SalesPlanTable() {
   const handleExportExcel = async () => {
     try {
       setIsExporting(true);
+      // Alohida turgan firma qatori Excel hisobotiga kirmaydi.
       await exportSalesPlanExcel({ from, to, items: filteredSalesPlanItems });
       toast.success("Excel hisoboti yuklab olindi");
     } catch {
@@ -207,7 +223,7 @@ export function SalesPlanTable() {
     }
   };
 
-  const handleSavePlan = (item: SalesPlanItem) => {
+  const handleSavePlan = (item: SalesPlanRow) => {
     const draftKey = `${month}:${item.id}`;
     const inputValue = draftPlans[draftKey] ?? String(item.monthlyPlan);
 
@@ -275,6 +291,122 @@ export function SalesPlanTable() {
     router.replace(query ? `${pathname}?${query}` : pathname, {
       scroll: false,
     });
+  };
+
+  /** Raqamsiz qator — "Jami"ga kirmaydigan alohida firma. */
+  const renderRow = (item: SalesPlanRow, position?: number) => {
+    const remaining = Math.max(item.monthlyPlan - item.result, 0);
+    const progress = getProgress(item.result, item.monthlyPlan);
+    const draftKey = `${month}:${item.id}`;
+    const isSaving = savingBranchIds.has(item.id);
+    const label =
+      position === undefined
+        ? item.department
+        : `${position}. ${item.department}`;
+
+    return (
+      <tr
+        key={item.id}
+        className="transition-colors hover:bg-[#fafbfc]"
+      >
+        <td className="px-2 py-4 font-semibold text-[#2a2e34]">
+          {item.hasProductDetails ? (
+            <Link
+              href={getRowHref(item)}
+              scroll={false}
+              className="inline-flex items-center gap-1.5 hover:text-[#e8622a]"
+            >
+              {label}
+              <ChevronRight className="size-4" />
+            </Link>
+          ) : (
+            <span>
+              {label}
+            </span>
+          )}
+        </td>
+        <td className="px-2 py-4">
+          <span className="rounded-[6px] bg-[#f0f1f3] px-2 py-1 text-[11px] text-[#747b85]">
+            {item.type}
+          </span>
+        </td>
+        <td className="px-2 py-4">
+          {item.abcClass ? (
+            <AbcBadge code={item.abcClass} />
+          ) : (
+            <span className="text-[#9aa2ae]">—</span>
+          )}
+        </td>
+        <td className="px-2 py-3">
+          <div className="flex min-w-[190px] items-center justify-end gap-2">
+            <input
+              type="number"
+              min={0}
+              step={1000}
+              value={
+                draftPlans[draftKey] ?? String(item.monthlyPlan || "")
+              }
+              onChange={(event) => {
+                setDraftPlans((current) => ({
+                  ...current,
+                  [draftKey]: event.target.value,
+                }));
+              }}
+              placeholder="Reja kiriting"
+              aria-label={`${item.department} oylik rejasi`}
+              className="h-9 w-[140px] rounded-[8px] border border-[#d9dee7] bg-white px-3 text-right text-[13px] tabular-nums outline-none transition focus:border-[#e8622a] focus:ring-4 focus:ring-[#e8622a]/10"
+            />
+
+            <button
+              type="button"
+              onClick={() => handleSavePlan(item)}
+              disabled={isSaving}
+              aria-label={`${item.department} rejasini saqlash`}
+              className="flex size-9 items-center justify-center rounded-[8px] bg-[#e8622a] text-white transition hover:bg-[#cf5422] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSaving ? (
+                <LoaderCircle className="size-4 animate-spin" />
+              ) : (
+                <Save className="size-4" />
+              )}
+            </button>
+          </div>
+        </td>
+        <td className="px-2 py-4 text-right font-semibold tabular-nums text-[#282c31]">
+          {formatNumber(item.result)}
+        </td>
+        <td className="px-2 py-4 text-right tabular-nums">
+          {item.checkCount > 0 ? (
+            <>
+              <span className="font-semibold text-[#282c31]">
+                {formatMoney(item.averageCheck)}
+              </span>
+              <span className="block text-[11px] text-[#8b94a2]">
+                {formatNumber(item.checkCount)} ta chek
+              </span>
+            </>
+          ) : (
+            <span className="text-[#9aa2ae]">—</span>
+          )}
+        </td>
+        <td className="px-2 py-4 text-right tabular-nums text-[#e44d3d]">
+          {formatNumber(remaining)}
+        </td>
+        <td className="px-2 py-4">
+          <div className="h-2 overflow-hidden rounded-full bg-[#f0f1f3]">
+            <div
+              className={`h-full rounded-full ${getProgressColor(progress)}`}
+              style={{ width: `${Math.min(progress, 100)}%` }}
+            />
+          </div>
+        </td>
+        <td className="px-2 py-4 text-right">
+          <span className={`inline-flex min-w-7 justify-center ${getProgressColor(progress)} px-1 py-0.5 text-[11px] font-medium text-white`}>
+            {progress}%
+          </span>
+        </td>
+      </tr>
+    );
   };
 
   if (isLoading) {
@@ -365,6 +497,12 @@ export function SalesPlanTable() {
             </tr>
           </thead>
 
+          {separateItems.length > 0 && (
+            <tbody className="divide-y divide-[#eceef1] border-b-2 border-[#dfe2e7] bg-[#fff8f4]">
+              {separateItems.map((item) => renderRow(item))}
+            </tbody>
+          )}
+
           <tbody className="divide-y divide-[#eceef1]">
             {filteredSalesPlanItems.length === 0 && (
               <tr>
@@ -377,112 +515,9 @@ export function SalesPlanTable() {
               </tr>
             )}
 
-            {filteredSalesPlanItems.map((item, index) => {
-              const remaining = Math.max(item.monthlyPlan - item.result, 0);
-              const progress = getProgress(item.result, item.monthlyPlan);
-              const draftKey = `${month}:${item.id}`;
-              const isSaving = savingBranchIds.has(item.id);
-
-              return (
-                <tr
-                  key={item.id}
-                  className="transition-colors hover:bg-[#fafbfc]"
-                >
-                  <td className="px-2 py-4 font-semibold text-[#2a2e34]">
-                    {item.hasProductDetails ? (
-                      <Link
-                        href={getRowHref(item)}
-                        scroll={false}
-                        className="inline-flex items-center gap-1.5 hover:text-[#e8622a]"
-                      >
-                        {index + 1}. {item.department}
-                        <ChevronRight className="size-4" />
-                      </Link>
-                    ) : (
-                      <span>
-                        {index + 1}. {item.department}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-2 py-4">
-                    <span className="rounded-[6px] bg-[#f0f1f3] px-2 py-1 text-[11px] text-[#747b85]">
-                      {item.type}
-                    </span>
-                  </td>
-                  <td className="px-2 py-4">
-                    <AbcBadge code={item.abcClass} />
-                  </td>
-                  <td className="px-2 py-3">
-                    <div className="flex min-w-[190px] items-center justify-end gap-2">
-                      <input
-                        type="number"
-                        min={0}
-                        step={1000}
-                        value={
-                          draftPlans[draftKey] ?? String(item.monthlyPlan || "")
-                        }
-                        onChange={(event) => {
-                          setDraftPlans((current) => ({
-                            ...current,
-                            [draftKey]: event.target.value,
-                          }));
-                        }}
-                        placeholder="Reja kiriting"
-                        aria-label={`${item.department} oylik rejasi`}
-                        className="h-9 w-[140px] rounded-[8px] border border-[#d9dee7] bg-white px-3 text-right text-[13px] tabular-nums outline-none transition focus:border-[#e8622a] focus:ring-4 focus:ring-[#e8622a]/10"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() => handleSavePlan(item)}
-                        disabled={isSaving}
-                        aria-label={`${item.department} rejasini saqlash`}
-                        className="flex size-9 items-center justify-center rounded-[8px] bg-[#e8622a] text-white transition hover:bg-[#cf5422] disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {isSaving ? (
-                          <LoaderCircle className="size-4 animate-spin" />
-                        ) : (
-                          <Save className="size-4" />
-                        )}
-                      </button>
-                    </div>
-                  </td>
-                  <td className="px-2 py-4 text-right font-semibold tabular-nums text-[#282c31]">
-                    {formatNumber(item.result)}
-                  </td>
-                  <td className="px-2 py-4 text-right tabular-nums">
-                    {item.checkCount > 0 ? (
-                      <>
-                        <span className="font-semibold text-[#282c31]">
-                          {formatMoney(item.averageCheck)}
-                        </span>
-                        <span className="block text-[11px] text-[#8b94a2]">
-                          {formatNumber(item.checkCount)} ta chek
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-[#9aa2ae]">—</span>
-                    )}
-                  </td>
-                  <td className="px-2 py-4 text-right tabular-nums text-[#e44d3d]">
-                    {formatNumber(remaining)}
-                  </td>
-                  <td className="px-2 py-4">
-                    <div className="h-2 overflow-hidden rounded-full bg-[#f0f1f3]">
-                      <div
-                        className={`h-full rounded-full ${getProgressColor(progress)}`}
-                        style={{ width: `${Math.min(progress, 100)}%` }}
-                      />
-                    </div>
-                  </td>
-                  <td className="px-2 py-4 text-right">
-                    <span className={`inline-flex min-w-7 justify-center ${getProgressColor(progress)} px-1 py-0.5 text-[11px] font-medium text-white`}>
-                      {progress}%
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
+            {filteredSalesPlanItems.map((item, index) =>
+              renderRow(item, index + 1),
+            )}
           </tbody>
 
           <tfoot className="border-t border-[#e2e4e8] bg-[#fafafa] font-semibold text-[#272b31]">

@@ -14,12 +14,14 @@ import {
   documentTypeLabels,
   formatMoyskladDateTime,
 } from "src/lib/counterparty-documents";
+import { getCreditRisk } from "src/lib/credit-risk";
 import { getErrorMessage } from "src/lib/error";
 import { formatDate, formatMoney, formatNumber } from "src/lib/formatters";
 import type {
   CounterpartyDocument,
   CounterpartyDocumentType,
 } from "src/types/counterparty-document.type";
+import { CreditRiskPanel } from "./CreditRiskBadge";
 import { DocumentTypeBadge, PaymentState } from "./document-badges";
 
 const PAGE_LIMIT = 20;
@@ -62,6 +64,11 @@ export function CounterpartyDocumentsView({
     });
   const customer = customerQuery.data;
   const documents = data?.items ?? [];
+  const creditRisk = customer ? getCreditRisk(customer) : null;
+  // To'lanmagan = MoySklad balansidagi qarz; to'langan = sotuvlar summasidan
+  // qarz ayirmasi (qaytarishlar sotuv summasiga kirmagani uchun taxminiy).
+  const unpaidSum = customer ? Math.max(-customer.balance, 0) : 0;
+  const paidSum = customer ? Math.max(customer.salesSum - unpaidSum, 0) : 0;
 
   const openDocument = (document: CounterpartyDocument) =>
     router.push(documentHref(customerId, document.type, document.id));
@@ -92,41 +99,41 @@ export function CounterpartyDocumentsView({
       {customer && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard
-            label="O‘rtacha chek"
-            value={
-              customer.salesCount > 0
-                ? `${formatMoney(customer.averageReceipt)} so‘m`
-                : "—"
-            }
-          />
-          <StatCard
-            label="Balans"
-            value={`${formatMoney(customer.balance)} so‘m`}
-            hint={
-              customer.balance < 0
-                ? "Mijoz qarzdor"
-                : customer.balance > 0
-                  ? "Mijoz avansi"
-                  : undefined
-            }
-            tone={
-              customer.balance < 0
-                ? "text-red-600"
-                : customer.balance > 0
-                  ? "text-emerald-600"
-                  : undefined
-            }
-          />
-          <StatCard
             label="Sotuvlar soni"
             value={formatNumber(customer.salesCount)}
+            hint={
+              customer.salesCount > 0
+                ? `O‘rtacha chek: ${formatMoney(customer.averageReceipt)} so‘m`
+                : undefined
+            }
           />
           <StatCard
-            label="Yaratilgan"
-            value={formatDate(customer.created?.replace(" ", "T"))}
+            label="Umumiy summa"
+            value={`${formatMoney(customer.salesSum)} so‘m`}
+            hint={`Yaratilgan: ${formatDate(customer.created?.replace(" ", "T"))}`}
+          />
+          <StatCard
+            label="To‘langan"
+            value={`${formatMoney(paidSum)} so‘m`}
+            hint={
+              customer.balance > 0
+                ? `Avans: ${formatMoney(customer.balance)} so‘m`
+                : customer.salesSum > 0
+                  ? `Sotuvning ${Math.round((paidSum / customer.salesSum) * 100)}%`
+                  : undefined
+            }
+            tone="text-emerald-600"
+          />
+          <StatCard
+            label="To‘lanmagan"
+            value={`${formatMoney(unpaidSum)} so‘m`}
+            hint={unpaidSum > 0 ? "Mijoz qarzdor" : "Qarz yo‘q"}
+            tone={unpaidSum > 0 ? "text-red-600" : undefined}
           />
         </div>
       )}
+
+      {creditRisk && <CreditRiskPanel risk={creditRisk} />}
 
       <section className="overflow-hidden rounded-[18px] border border-[#dfe2e7] bg-white">
         <div className="flex flex-col gap-3 border-b border-[#e5e7eb] p-4 sm:flex-row sm:items-center sm:justify-between">

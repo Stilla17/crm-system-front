@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useSalesCompanyId } from "src/hooks/companies/useSalesCompanyId";
 import AllProductsTable from "src/components/sales/AllProductsTable";
 import { SalesPlanTable } from "src/components/sales/SalesPlanTable";
 import { WholesaleCustomersTable } from "src/components/sales/WholesaleCustomersTable";
@@ -18,7 +18,7 @@ const tabIds = tabs.map((tab) => tab.id);
 
 export function SalesWorkspace() {
   const [activeTab, setActiveTab] = useUrlTab<SalesTab>(tabIds, "branches");
-  const companyId = useSearchParams().get("companyId");
+  const { companyId } = useSalesCompanyId();
   const isAllCompanies = !companyId;
   const getTabLabel = (tab: (typeof tabs)[number]) =>
     tab.id === "branches" && isAllCompanies ? "Firmalar" : tab.label;

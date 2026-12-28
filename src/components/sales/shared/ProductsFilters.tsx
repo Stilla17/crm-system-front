@@ -36,6 +36,11 @@ type ProductsFiltersProps = {
    * u yerda sotilmagan mahsulotlar ro'yxatga umuman chiqmaydi.
    */
   showStaleFilters?: boolean;
+  /**
+   * "Anchadan beri sotilmagan" uchun kunlar tanlovi. Umumiy mahsulotlarda
+   * yashirilgan — u yerda doim standart (90 kun) ishlatiladi.
+   */
+  showStaleDays?: boolean;
   /** Janr variantlari (API javobidagi `genres`). */
   genres?: string[];
 };
@@ -47,8 +52,15 @@ export function ProductsFilters({
   onSearch,
   onChange,
   showStaleFilters = true,
+  showStaleDays = true,
   genres = [],
 }: ProductsFiltersProps) {
+  const hasStaleDays = showStaleFilters && showStaleDays;
+  const gridClassName = !showStaleFilters
+    ? "lg:w-150"
+    : hasStaleDays
+      ? "lg:w-155 xl:w-240 xl:grid-cols-5"
+      : "lg:w-155 xl:w-192 xl:grid-cols-4";
   const genreOptions = [
     { value: ALL_GENRES, label: "Barcha janrlar" },
     ...genres.map((genre) => ({ value: genre, label: genre })),
@@ -88,9 +100,7 @@ export function ProductsFilters({
         </button>
       </form>
 
-      <div
-        className={`grid gap-2 sm:grid-cols-3 ${showStaleFilters ? "lg:w-155 xl:w-240 xl:grid-cols-5" : "lg:w-150"}`}
-      >
+      <div className={`grid gap-2 sm:grid-cols-3 ${gridClassName}`}>
         {showStaleFilters && (
           <AppSelect<BranchProductFilter>
             value={values.filter}
@@ -117,7 +127,7 @@ export function ProductsFilters({
           options={PRODUCT_SORT_OPTIONS}
           className="h-10!"
         />
-        {showStaleFilters && (
+        {hasStaleDays && (
           <AppSelect<`${StaleDays}`>
             value={`${values.staleDays}`}
             onChange={(staleDays) =>

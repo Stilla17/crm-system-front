@@ -11,6 +11,7 @@ import {
   ProductBranchAnalysisResponse,
   SalesSummaryResponse,
   AllProductsResponse,
+  DailySalesItem,
 } from "src/types/moysklad.type";
 
 export type AllProductsParams = {
@@ -80,6 +81,20 @@ export const getMoyskladBranches = async (
       type,
       companyId,
     },
+  });
+
+  return response.data;
+};
+
+/** Tanlangan davrdagi har bir kun savdosi (bo'sh kunlar 0 bilan). */
+export const getDailySales = async (
+  from: string,
+  to: string,
+  type: MoyskladSalesType,
+  companyId?: string,
+): Promise<DailySalesItem[]> => {
+  const response = await api.get<DailySalesItem[]>("/sales/daily-summary", {
+    params: { from, to, type, companyId },
   });
 
   return response.data;

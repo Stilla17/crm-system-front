@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
 import {
+  LAYOUT_SCALE,
   ROOM_D,
   ROOM_D_LABEL,
   ROOM_H,
@@ -22,10 +23,19 @@ export function addRoom(scene: THREE.Scene) {
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a0, 0.85));
   const sun = new THREE.DirectionalLight(0xffffff, 0.75);
-  sun.position.set(6, 12, 7);
+  sun.position.set(6 * LAYOUT_SCALE, 12 * LAYOUT_SCALE, 7 * LAYOUT_SCALE);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
+  // Soya kamerasi xonani to'liq qamrashi kerak.
+  const shadowHalf = 8 * LAYOUT_SCALE;
+  Object.assign(sun.shadow.camera, {
+    left: -shadowHalf,
+    right: shadowHalf,
+    top: shadowHalf,
+    bottom: -shadowHalf,
+    near: 1,
+    far: 30 * LAYOUT_SCALE,
+  });
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 

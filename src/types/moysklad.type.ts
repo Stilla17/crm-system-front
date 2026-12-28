@@ -222,3 +222,12 @@ export type AllProductsResponse = {
     totalPages: number;
   };
 };
+
+/** Bir kunlik savdo (branch-summary "Jami" bilan bir xil hisob). */
+export type DailySalesItem = {
+  /** YYYY-MM-DD */
+  date: string;
+  /** So'mda. */
+  result: number;
+  checkCount: number;
+};

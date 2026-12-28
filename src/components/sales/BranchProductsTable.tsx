@@ -22,6 +22,7 @@ import {
 } from "src/components/sales/shared/sales-constants";
 import { StatCards } from "src/components/sales/shared/StatCards";
 import { TablePaginationFooter } from "src/components/sales/shared/TablePaginationFooter";
+import { useSalesCompanyId } from "src/hooks/companies/useSalesCompanyId";
 import { useBranchProducts } from "src/hooks/moysklad/useBranchProducts";
 import { useMoyskladBranches } from "src/hooks/moysklad/useMoyskladBranches";
 import { getBranchSlug } from "src/lib/branch-slug";
@@ -62,8 +63,14 @@ export function BranchProductsTable({ branchSlug }: { branchSlug: string }) {
   const from = searchParams.get("from") ?? defaultDates.from;
   const to = searchParams.get("to") ?? defaultDates.to;
   const salesType = getMoyskladSalesType(searchParams.get("type"));
-  const companyId = searchParams.get("companyId") ?? undefined;
-  const branchesQuery = useMoyskladBranches(from, to, salesType, companyId);
+  const { companyId, isReady } = useSalesCompanyId();
+  const branchesQuery = useMoyskladBranches(
+    from,
+    to,
+    salesType,
+    companyId,
+    isReady,
+  );
   const branch = branchesQuery.data?.find(
     (item) =>
       item.hasProductDetails &&

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 import type { PlacedBook } from "src/lib/warehouse-layout";
 import { createWarehouseScene } from "./scene/create-warehouse-scene";
@@ -16,6 +22,8 @@ type WarehouseSceneProps = {
   /** Har oshganda kamera tanlangan kitobga uchadi. */
   focusRequest: number;
   onSelect: (bookId: string) => void;
+  /** Sahnaning pastki chap burchagida suzib turadigan panel (tanlangan kitob). */
+  overlay?: ReactNode;
 };
 
 /** three.js sahnasi uchun React o'rami: sahna bir marta yaratiladi. */
@@ -26,6 +34,7 @@ export function WarehouseScene({
   filterActive,
   focusRequest,
   onSelect,
+  overlay,
 }: WarehouseSceneProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -99,9 +108,16 @@ export function WarehouseScene({
 
       <ViewModeToggle mode={mode} onChange={showView} />
 
-      <p className="pointer-events-none absolute bottom-3 left-3 m-0 max-w-[calc(100%-24px)] rounded-lg border border-[#dfe2e7] bg-white/90 px-2.5 py-1.5 text-[12px] text-[#586273] max-md:hidden">
-        Chap tugma: aylantirish · g‘ildirak: yaqinlashtirish · o‘ng tugma: siljitish · qutiga bosing
-      </p>
+      {overlay ? (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-20">
+          {overlay}
+        </div>
+      ) : (
+        <p className="pointer-events-none absolute bottom-3 left-3 m-0 max-w-[calc(100%-24px)] rounded-lg border border-[#dfe2e7] bg-white/90 px-2.5 py-1.5 text-[12px] text-[#586273] max-md:hidden">
+          Kitobni ro‘yxatdan tanlang yoki qutiga bosing · chap tugma: aylantirish
+          · g‘ildirak: yaqinlashtirish · o‘ng tugma: siljitish
+        </p>
+      )}
 
       <div
         ref={tipRef}

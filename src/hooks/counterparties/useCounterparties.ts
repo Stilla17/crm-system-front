@@ -14,6 +14,7 @@ import {
   getCounterpartyGroups,
   syncCounterparties,
   updateCounterparty,
+  updateDocumentPositions,
 } from "src/service/counterparty.service";
 import type { CounterpartiesParams } from "src/types/counterparty.type";
 import type {
@@ -78,6 +79,13 @@ const useInvalidatingMutation = <TVariables, TData>(
 
 export const useCreateCounterparty = () =>
   useInvalidatingMutation(createCounterparty);
+
+/**
+ * Otgruzka tovarlarini o'zgartirish. Summa o'zgargani uchun mijoz balansi va
+ * hujjatlar ro'yxati ham qayta yuklanadi.
+ */
+export const useUpdateDocumentPositions = () =>
+  useInvalidatingMutation(updateDocumentPositions);
 
 export const useUpdateCounterparty = () =>
   useInvalidatingMutation(updateCounterparty);

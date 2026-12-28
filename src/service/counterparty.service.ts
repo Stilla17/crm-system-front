@@ -58,6 +58,34 @@ export const getCounterpartyDocument = async (
   return data;
 };
 
+export type DocumentPositionChange = {
+  id: string;
+  quantity: number;
+  /** Bitta birlik narxi, so'm (chegirmasiz). */
+  price: number;
+  /** Chegirma, %. */
+  discount: number;
+};
+
+/** Otgruzkadagi tovarlar soni, narxi va chegirmasini o'zgartiradi (MoySklad'da). */
+export const updateDocumentPositions = async ({
+  id,
+  type,
+  documentId,
+  positions,
+}: {
+  id: string;
+  type: CounterpartyDocumentType;
+  documentId: string;
+  positions: DocumentPositionChange[];
+}): Promise<CounterpartyDocumentDetail> => {
+  const { data } = await api.patch<CounterpartyDocumentDetail>(
+    `/counterparties/${id}/documents/${type}/${documentId}/positions`,
+    { positions },
+  );
+  return data;
+};
+
 export const createCounterparty = async (
   values: CounterpartyFormValues,
 ): Promise<Counterparty> => {

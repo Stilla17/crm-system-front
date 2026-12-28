@@ -4,30 +4,31 @@ import { homeMetrics } from "src/data/home-metrics";
 import { MetricCard } from "./MetricCard";
 import { getDefaultDates } from "src/lib/employee-profile-formatters";
 import { useSearchParams } from "next/navigation";
-import { useSalesSummary } from "src/hooks/moysklad/useSalesSummary";
+import { useSalesCompanyId } from "src/hooks/companies/useSalesCompanyId";
 import { useMoyskladBranches } from "src/hooks/moysklad/useMoyskladBranches";
-import { getVisibleBranches } from "src/lib/moysklad";
+import { splitVisibleBranches } from "src/lib/moysklad";
 
 export function HomeMetrics() {
   const searchParams = useSearchParams();
   const defaultDates = getDefaultDates();
   const from = searchParams.get("from") ?? defaultDates.from;
   const to = searchParams.get("to") ?? defaultDates.to;
-  const companyId = searchParams.get("companyId") ?? undefined;
+  const { companyId, isReady } = useSalesCompanyId();
   const {
     data: branches = [],
     isLoading,
     isError,
-  } = useMoyskladBranches(from, to, "all", companyId);
+  } = useMoyskladBranches(from, to, "all", companyId, isReady);
 
-  // Jadvaldagi "Jami" bilan bir xil: "Hammasi"da faqat firmalar qo'shiladi.
-  const visibleBranches = getVisibleBranches(branches, companyId);
+  // Jadvaldagi "Jami" bilan bir xil: "Hammasi"da faqat firmalar qo'shiladi,
+  // kompaniya tanlanganda esa firmaning o'z qatori jamiga kirmaydi.
+  const { main: visibleBranches } = splitVisibleBranches(branches, companyId);
   const totalSales = visibleBranches.reduce(
     (total, branch) => total + Number(branch.result ?? 0),
     0,
   );
   // Jadvaldagi "Jami" bilan bir xil: o'rtacha chek = qatorlar o'rtacha
-  // cheklari yig'indisi ("Hammasi"da firmalar, firma tanlansa uning qatorlari).
+  // cheklari yig'indisi ("Hammasi"da firmalar, firma tanlansa uning filiallari).
   const totalCheckCount = visibleBranches.reduce(
     (total, branch) => total + Number(branch.checkCount ?? 0),
     0,
